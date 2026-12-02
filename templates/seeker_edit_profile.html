@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile - JobConnect{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 fw-bold mb-0">Edit Job Seeker Profile</h1>
+            <a href="{{ url_for('seeker.profile') }}" class="btn btn-outline-secondary btn-sm">Back to Profile</a>
+          </div>
+
+          <form method="post" action="{{ url_for('seeker.edit_profile') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Full Name *</label>
+                <input type="text" name="name" class="form-control" value="{{ profile.name }}" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Phone Number *</label>
+                <input type="text" name="phone" class="form-control" value="{{ profile.phone }}" required>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Education</label>
+                <input type="text" name="education" class="form-control" value="{{ profile.education }}" placeholder="e.g. B.Tech Computer Science">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Experience</label>
+                <input type="text" name="experience" class="form-control" value="{{ profile.experience }}" placeholder="e.g. Fresher, 2 Years">
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Location</label>
+                <input type="text" name="location" class="form-control" value="{{ profile.location }}" placeholder="e.g. Bengaluru, India">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Default Resume (PDF, DOC, DOCX)</label>
+                <input type="file" name="resume" class="form-control" accept=".pdf,.doc,.docx">
+                {% if profile.resume %}
+                  <div class="form-text">Current file saved. Upload a new file to replace it.</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Skills (comma separated)</label>
+              <input type="text" name="skills" class="form-control" value="{{ profile.skills }}" placeholder="Python, Flask, MySQL, Docker, Git">
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label small fw-semibold">Profile Summary</label>
+              <textarea name="profile_summary" rows="4" class="form-control" placeholder="Summarize your experience, projects, and career objectives...">{{ profile.profile_summary }}</textarea>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <a href="{{ url_for('seeker.profile') }}" class="btn btn-outline-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
