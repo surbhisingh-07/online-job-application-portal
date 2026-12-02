@@ -73,17 +73,12 @@ SAMPLE_JOBS = [
 
 
 def seed_demo_data():
-    """Insert demo employer, job seeker, and sample jobs if none exist."""
+    """Ensure demo employer, seeker, and sample job listings exist."""
     app = create_app()
     demo_password = os.environ.get("DEMO_PASSWORD") or secrets.token_urlsafe(12)
 
     with app.app_context():
         db = get_db()
-        existing_jobs = db.fetchone("SELECT COUNT(*) AS cnt FROM jobs")["cnt"]
-        if existing_jobs > 0:
-            print(f"Database already has {existing_jobs} job(s). Skipping seed.")
-            return
-
         emp_email = "employer@jobconnect.demo"
         employer = db.fetchone("SELECT id FROM users WHERE email = %s", (emp_email,))
         if not employer:
@@ -117,7 +112,15 @@ def seed_demo_data():
         else:
             employer_id = employer["id"]
 
+        inserted_jobs = 0
         for job in SAMPLE_JOBS:
+            already_added = db.fetchone(
+                "SELECT id FROM jobs WHERE employer_id = %s AND title = %s",
+                (employer_id, job["title"]),
+            )
+            if already_added:
+                continue
+
             db.insert(
                 """
                 INSERT INTO jobs
@@ -127,7 +130,8 @@ def seed_demo_data():
                 (
                     employer_id,
                     job["title"],
-                    job["description"],
+                    "DEMO LISTING - This sample job is for website demonstration only. "
+                    + job["description"],
                     job["requirements"],
                     job["location"],
                     job["job_type"],
@@ -136,6 +140,7 @@ def seed_demo_data():
                     job["deadline"],
                 ),
             )
+            inserted_jobs += 1
 
         seeker_email = "seeker@jobconnect.demo"
         if not db.fetchone("SELECT id FROM users WHERE email = %s", (seeker_email,)):
@@ -168,7 +173,9 @@ def seed_demo_data():
                 ),
             )
 
-        print("Seeded 6 sample jobs and demo accounts:")
+        total_jobs = db.fetchone("SELECT COUNT(*) AS cnt FROM jobs")["cnt"]
+        print(f"Added {inserted_jobs} demo job(s); database now has {total_jobs} job(s).")
+        print("Demo accounts:")
         print(f"  Employer: {emp_email}")
         print(f"  Job Seeker: {seeker_email}")
         if not os.environ.get("DEMO_PASSWORD"):
