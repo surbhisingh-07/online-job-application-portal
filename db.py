@@ -192,7 +192,7 @@ SQLITE_SCHEMA_STATEMENTS = [
 ]
 
 
-def init_db(app, retries=3, delay=2):
+def init_db(app, retries=1, delay=1):
     """Initialize database tables and optionally seed an admin user from env vars."""
     schema_path = os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "database", "schema.sql"
@@ -226,7 +226,7 @@ def init_db(app, retries=3, delay=2):
                 database=app.config["MYSQL_DATABASE"],
                 charset="utf8mb4",
                 cursorclass=DictCursor,
-                connect_timeout=5,
+                connect_timeout=2,
             )
             with conn.cursor() as cur:
                 for stmt in statements:
