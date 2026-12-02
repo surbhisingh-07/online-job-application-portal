@@ -113,12 +113,10 @@ def manage_jobs():
         """
         SELECT j.*,
                COALESCE(NULLIF(ep.company_name, ''), u.name) AS company_name,
-               COUNT(a.id) AS applicant_count
+               (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id) AS applicant_count
         FROM jobs j
         JOIN users u ON u.id = j.employer_id
         LEFT JOIN employer_profiles ep ON ep.user_id = j.employer_id
-        LEFT JOIN applications a ON a.job_id = j.id
-        GROUP BY j.id
         ORDER BY j.created_at DESC, j.id DESC
         """
     )

@@ -81,11 +81,10 @@ def dashboard():
 
     recent_jobs = db.fetchall(
         """
-        SELECT j.*, COUNT(a.id) AS applicant_count
+        SELECT j.*,
+               (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id) AS applicant_count
         FROM jobs j
-        LEFT JOIN applications a ON a.job_id = j.id
         WHERE j.employer_id = %s
-        GROUP BY j.id
         ORDER BY j.created_at DESC, j.id DESC
         LIMIT 5
         """,
@@ -242,11 +241,10 @@ def manage_jobs():
     db = get_db()
     jobs = db.fetchall(
         """
-        SELECT j.*, COUNT(a.id) AS applicant_count
+        SELECT j.*,
+               (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id) AS applicant_count
         FROM jobs j
-        LEFT JOIN applications a ON a.job_id = j.id
         WHERE j.employer_id = %s
-        GROUP BY j.id
         ORDER BY j.created_at DESC, j.id DESC
         """,
         (session["user_id"],),
