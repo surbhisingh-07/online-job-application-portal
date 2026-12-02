@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} - JobConnect{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('public.index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('public.jobs') }}">Jobs</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ job.title }}</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      <!-- Job Details -->
+      <div class="col-lg-8">
+        <div class="card border-0 shadow-sm p-4 p-md-5 rounded-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+              <span class="badge bg-primary bg-opacity-10 text-primary mb-2">{{ job.category }}</span>
+              <h1 class="h2 fw-bold mb-1">{{ job.title }}</h1>
+              <p class="text-muted mb-0">
+                <i class="bi bi-building me-1"></i><strong>{{ job.company_name }}</strong>
+                &bull; <i class="bi bi-geo-alt ms-2 me-1"></i>{{ job.location }}
+              </p>
+            </div>
+            <span class="badge bg-success bg-opacity-10 text-success fs-6 px-3 py-2">{{ job.job_type }}</span>
+          </div>
+
+          <div class="row g-3 bg-light rounded-3 p-3 my-3">
+            <div class="col-sm-4">
+              <div class="small text-muted">Compensation</div>
+              <div class="fw-semibold">{{ job.salary }}</div>
+            </div>
+            <div class="col-sm-4">
+              <div class="small text-muted">Posted On</div>
+              <div class="fw-semibold">{{ format_date(job.created_at) }}</div>
+            </div>
+            <div class="col-sm-4">
+              <div class="small text-muted">Application Deadline</div>
+              <div class="fw-semibold">{{ format_date(job.deadline) if job.deadline else 'Open until filled' }}</div>
+            </div>
+          </div>
+
+          <h5 class="fw-bold mt-4">Job Description</h5>
+          <p class="text-secondary" style="white-space: pre-line;">{{ job.description }}</p>
+
+          <h5 class="fw-bold mt-4">Requirements</h5>
+          <p class="text-secondary mb-0" style="white-space: pre-line;">{{ job.requirements }}</p>
+        </div>
+
+        {% if job.company_description or job.company_website %}
+          <div class="card border-0 shadow-sm p-4 rounded-4">
+            <h5 class="fw-bold mb-2">About {{ job.company_name }}</h5>
+            {% if job.company_description %}
+              <p class="text-muted mb-2">{{ job.company_description }}</p>
+            {% endif %}
+            {% if job.company_website %}
+              <a href="{{ job.company_website }}" target="_blank" rel="noopener" class="small">
+                <i class="bi bi-globe me-1"></i>{{ job.company_website }}
+              </a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Apply Now Column -->
+      <div class="col-lg-4" id="apply-form">
+        <div class="card border-0 shadow-sm p-4 rounded-4">
+          <h4 class="fw-bold mb-3">Apply Now</h4>
+
+          {% if not session.get('user_id') %}
+            <p class="text-muted small">Please log in with a Job Seeker account to apply for this position.</p>
+            <div class="d-grid gap-2">
+              <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-primary">Login to Apply</a>
+              <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary">Create Job Seeker Account</a>
+            </div>
+          {% elif session.get('role') != 'job_seeker' %}
+            <div class="alert alert-info mb-0">
+              You are signed in as <strong>{{ session.get('role') }}</strong>. Only Job Seekers can submit applications.
+            </div>
+          {% elif existing_application %}
+            <div class="alert alert-success">
+              <i class="bi bi-check-circle-fill me-1"></i>
+              You have already applied for this job.
+            </div>
+            <p class="small text-muted mb-3">
+              Current Status:
+              <span class="badge badge-status-{{ existing_application.status }} px-2 py-1">
+                {{ existing_application.status }}
+              </span>
+            </p>
+            <a href="{{ url_for('seeker.application_details', app_id=existing_application.id) }}" class="btn btn-outline-primary w-100">
+              View Application Details
+            </a>
+          {% else %}
+            <form action="{{ url_for('seeker.apply_job', job_id=job.id) }}" method="post" enctype="multipart/form-data">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Full Name *</label>
+                <input type="text" name="name" class="form-control" value="{{ seeker_profile.name if seeker_profile else session.get('user_name') }}" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Email Address *</label>
+                <input type="email" name="email" class="form-control" value="{{ seeker_profile.email if seeker_profile else session.get('user_email') }}" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Resume (PDF, DOC, DOCX) *</label>
+                <input type="file" name="resume" class="form-control" accept=".pdf,.doc,.docx">
+                {% if seeker_profile and seeker_profile.resume %}
+                  <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" name="use_saved_resume" value="1" id="useSavedResume" checked>
+                    <label class="form-check-label small text-muted" for="useSavedResume">
+                      Use my saved profile resume if no new file is chosen
+                    </label>
+                  </div>
+                {% endif %}
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Cover Letter</label>
+                <textarea name="cover_letter" rows="4" class="form-control" placeholder="Introduce yourself and highlight why you are a great fit..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                <i class="bi bi-send me-1"></i>Submit Application
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

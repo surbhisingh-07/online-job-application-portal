@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}JobConnect - Find the Right Job. Build Your Future.{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div class="container">
+    <div class="row justify-content-center text-center mb-4">
+      <div class="col-lg-9">
+        <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-25 px-3 py-2 mb-3">
+          <i class="bi bi-stars me-1"></i> Your Career Journey Starts Here
+        </span>
+        <h1 class="display-4 fw-bold mb-3">Find the Right Job. Build Your Future.</h1>
+        <p class="lead text-white-50 mb-4">
+          Explore verified opportunities from growing companies, upload your resume in seconds, and track every application in real time.
+        </p>
+      </div>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <form action="{{ url_for('public.jobs') }}" method="get" class="hero-search-card">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-5">
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-0 text-muted">
+                  <i class="bi bi-search"></i>
+                </span>
+                <input type="text" name="q" class="form-control border-0 shadow-none" placeholder="Job title, keyword, or company">
+              </div>
+            </div>
+            <div class="col-md-4 border-md-start">
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-0 text-muted">
+                  <i class="bi bi-geo-alt"></i>
+                </span>
+                <input type="text" name="location" class="form-control border-0 shadow-none" placeholder="City, state, or Remote">
+              </div>
+            </div>
+            <div class="col-md-3 d-grid">
+              <button type="submit" class="btn btn-primary btn-lg fw-semibold">Search Jobs</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Platform Statistics -->
+<section class="py-5 bg-white border-bottom">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-6 col-lg-3">
+        <div class="stat-card h-100">
+          <i class="bi bi-briefcase fs-2 text-primary mb-2 d-block"></i>
+          <div class="display-6 fw-bold text-dark">{{ stats.total_jobs }}</div>
+          <div class="text-muted small fw-medium">Total Jobs</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card h-100">
+          <i class="bi bi-people fs-2 text-success mb-2 d-block"></i>
+          <div class="display-6 fw-bold text-dark">{{ stats.total_candidates }}</div>
+          <div class="text-muted small fw-medium">Registered Candidates</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card h-100">
+          <i class="bi bi-building fs-2 text-info mb-2 d-block"></i>
+          <div class="display-6 fw-bold text-dark">{{ stats.total_employers }}</div>
+          <div class="text-muted small fw-medium">Employers</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card h-100">
+          <i class="bi bi-file-earmark-check fs-2 text-warning mb-2 d-block"></i>
+          <div class="display-6 fw-bold text-dark">{{ stats.total_applications }}</div>
+          <div class="text-muted small fw-medium">Applications</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Jobs -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Featured Jobs</h2>
+        <p class="text-muted mb-0">Fresh opportunities posted by verified employers</p>
+      </div>
+      <a href="{{ url_for('public.jobs') }}" class="btn btn-outline-primary mt-2 mt-md-0">
+        View All Jobs <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    {% if featured_jobs %}
+      <div class="row g-4">
+        {% for job in featured_jobs %}
+          <div class="col-md-6 col-lg-4">
+            <div class="job-card p-4 h-100 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">{{ job.job_type }}</span>
+                <span class="small text-muted">{{ format_date(job.created_at) }}</span>
+              </div>
+              <h5 class="fw-bold mb-1">{{ job.title }}</h5>
+              <p class="text-muted small mb-3">
+                <i class="bi bi-building me-1"></i>{{ job.company_name }}
+              </p>
+              <div class="d-flex flex-wrap gap-2 small text-muted mb-3">
+                <span><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</span>
+                <span>&bull;</span>
+                <span><i class="bi bi-cash-stack me-1"></i>{{ job.salary }}</span>
+              </div>
+              <div class="mt-auto pt-3 border-top d-flex gap-2">
+                <a href="{{ url_for('public.job_details', job_id=job.id) }}" class="btn btn-outline-secondary btn-sm flex-fill">View Details</a>
+                <a href="{{ url_for('public.job_details', job_id=job.id) }}#apply-form" class="btn btn-primary btn-sm flex-fill">Apply Now</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card border-0 shadow-sm p-5 text-center">
+        <i class="bi bi-briefcase fs-1 text-muted mb-2"></i>
+        <h5>No jobs posted yet</h5>
+        <p class="text-muted mb-3">Employers can register and post the very first job opening.</p>
+        <div>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Post a Job Today</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Popular Categories -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">Popular Categories</h2>
+      <p class="text-muted">Browse roles across high-demand domains</p>
+    </div>
+    <div class="row g-3">
+      {% for cat in categories %}
+        <div class="col-sm-6 col-lg-3">
+          <a href="{{ url_for('public.jobs', category=cat.name) }}" class="category-pill">
+            <span class="fw-semibold">{{ cat.name }}</span>
+            <span class="badge bg-light text-dark border">{{ cat.count }}</span>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">How It Works</h2>
+      <p class="text-muted">Land your next role in three straightforward steps</p>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4 h-100">
+          <div class="mb-3"><span class="step-badge">1</span></div>
+          <h5 class="fw-bold">Create Your Account</h5>
+          <p class="text-muted small mb-0">Sign up as a Job Seeker or Employer and build your professional profile in minutes.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4 h-100">
+          <div class="mb-3"><span class="step-badge">2</span></div>
+          <h5 class="fw-bold">Search &amp; Apply</h5>
+          <p class="text-muted small mb-0">Filter jobs by title, location, category, and type, then submit your resume directly.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4 h-100">
+          <div class="mb-3"><span class="step-badge">3</span></div>
+          <h5 class="fw-bold">Track Status Live</h5>
+          <p class="text-muted small mb-0">Monitor updates as employers review, shortlist, and select candidates for interviews.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Job Seeker & Employer Callout Sections -->
+<section class="py-5 bg-white border-top">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="p-4 p-lg-5 rounded-4 bg-primary bg-opacity-10 h-100">
+          <span class="badge bg-primary mb-2">For Job Seekers</span>
+          <h3 class="fw-bold">Take the Next Step in Your Career</h3>
+          <p class="text-muted">
+            Showcase your skills, keep your resume ready, and stay informed on every application status update.
+          </p>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Register as Job Seeker</a>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="p-4 p-lg-5 rounded-4 bg-dark text-white h-100">
+          <span class="badge bg-success mb-2">For Employers</span>
+          <h3 class="fw-bold">Hire Skilled Talent Faster</h3>
+          <p class="text-white-50">
+            Publish openings, review candidate resumes in one dashboard, and manage shortlisting seamlessly.
+          </p>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light">Register as Employer</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
