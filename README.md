@@ -2,6 +2,12 @@
 
 A full-stack, responsive **Online Job Application Portal** built with **Python Flask**, **MySQL**, **HTML5/CSS3/Bootstrap 5/JavaScript**, **Docker**, and **GitHub Actions CI/CD**, designed for real-world hiring workflows and college **DevOps project demonstrations**.
 
+
+
+## Live Website
+
+**Live Demo:** [Open JobConnect – Online Job Application Portal](https://online-job-application-portal.onrender.com)
+
 ---
 
 ## Project Description
