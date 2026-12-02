@@ -212,7 +212,7 @@ def init_db(app, retries=1, delay=1):
     statements = [
         stmt.strip()
         for stmt in raw_sql.split(";")
-        if stmt.strip() and not stmt.strip().startswith("--")
+        if stmt.strip() 
     ]
 
     last_error = None
