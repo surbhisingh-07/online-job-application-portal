@@ -1,0 +1,56 @@
+name: JobConnect CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test-and-verify:
+    name: Build Check & Pytest Suite
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify Python Syntax & Flask App Factory
+        run: |
+          python -m compileall -q app.py config.py db.py utils.py seed.py routes tests
+          python -c "from app import create_app; from config import TestingConfig; app = create_app(TestingConfig); print('Flask app loaded:', app.name)"
+
+      - name: Run Automated Tests (pytest)
+        run: pytest -v
+
+      - name: Verify Docker Image Build
+        run: docker build -t jobconnect-portal:ci .
+
+  deploy:
+    name: Trigger Render Deployment
+    needs: test-and-verify
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Render Deploy Hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+            echo "Render deployment triggered successfully."
+          else
+            echo "RENDER_DEPLOY_HOOK_URL secret not set; skipping automatic deploy trigger."
+          fi
