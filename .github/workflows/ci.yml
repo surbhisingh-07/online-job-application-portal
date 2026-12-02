@@ -32,7 +32,7 @@ jobs:
           python -c "from app import create_app; from config import TestingConfig; app = create_app(TestingConfig); print('Flask app loaded:', app.name)"
 
       - name: Run Automated Tests (pytest)
-        run: pytest -v
+        run: python -m pytest -v
 
       - name: Verify Docker Image Build
         run: docker build -t jobconnect-portal:ci .
