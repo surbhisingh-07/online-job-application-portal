@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Employer Dashboard - JobConnect{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+      <div>
+        <h1 class="h2 fw-bold mb-1">{{ profile.company_name or profile.name }}</h1>
+        <p class="text-muted mb-0">Employer Recruiting Workspace &bull; {{ profile.location or 'Location not set' }}</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mt-3 mt-md-0">
+        <a href="{{ url_for('employer.edit_profile') }}" class="btn btn-outline-secondary">
+          <i class="bi bi-building me-1"></i>Company Profile
+        </a>
+        <a href="{{ url_for('employer.post_job') }}" class="btn btn-primary">
+          <i class="bi bi-plus-circle me-1"></i>Post a Job
+        </a>
+      </div>
+    </div>
+
+    <!-- Employer Stats -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="stat-card h-100">
+          <div class="small text-muted">Total Jobs</div>
+          <div class="h2 fw-bold mb-0">{{ stats.total_jobs }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card h-100">
+          <div class="small text-muted">Active Jobs</div>
+          <div class="h2 fw-bold text-primary mb-0">{{ stats.active_jobs }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card h-100">
+          <div class="small text-muted">Total Applications</div>
+          <div class="h2 fw-bold text-info mb-0">{{ stats.total_applications }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card h-100">
+          <div class="small text-muted">Shortlisted Candidates</div>
+          <div class="h2 fw-bold text-success mb-0">{{ stats.shortlisted }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Recent Job Postings -->
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Your Job Postings</h5>
+            <a href="{{ url_for('employer.manage_jobs') }}" class="small fw-semibold">Manage All</a>
+          </div>
+          {% if recent_jobs %}
+            <div class="table-responsive">
+              <table class="table align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Title</th>
+                    <th>Applicants</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for job in recent_jobs %}
+                    <tr>
+                      <td>
+                        <div class="fw-semibold">{{ job.title }}</div>
+                        <div class="small text-muted">{{ job.location }} &bull; {{ job.job_type }}</div>
+                      </td>
+                      <td>
+                        <span class="badge bg-primary bg-opacity-10 text-primary">{{ job.applicant_count }}</span>
+                      </td>
+                      <td class="text-end">
+                        <a href="{{ url_for('employer.view_applicants', job_id=job.id) }}" class="btn btn-sm btn-outline-primary">
+                          Applicants
+                        </a>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-muted mb-0">No jobs posted yet. Click "Post a Job" to publish your first opening.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Recent Applicants -->
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Recent Applicants</h5>
+            <a href="{{ url_for('employer.view_applicants') }}" class="small fw-semibold">View All</a>
+          </div>
+          {% if recent_applicants %}
+            <div class="table-responsive">
+              <table class="table align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Candidate</th>
+                    <th>Job</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for app in recent_applicants %}
+                    <tr>
+                      <td>
+                        <div class="fw-semibold">{{ app.applicant_name }}</div>
+                        <div class="small text-muted">{{ app.applicant_email }}</div>
+                      </td>
+                      <td class="small">{{ app.job_title }}</td>
+                      <td>
+                        <span class="badge badge-status-{{ app.status }} px-2 py-1">{{ app.status }}</span>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-muted mb-0">No applications received yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

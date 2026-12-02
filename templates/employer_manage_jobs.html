@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Manage Jobs - JobConnect{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+      <div>
+        <h1 class="h2 fw-bold mb-1">Manage Job Postings</h1>
+        <p class="text-muted mb-0">Edit listings, review applicants, or remove closed roles.</p>
+      </div>
+      <a href="{{ url_for('employer.post_job') }}" class="btn btn-primary mt-3 mt-md-0">
+        <i class="bi bi-plus-circle me-1"></i>Post New Job
+      </a>
+    </div>
+
+    {% if jobs %}
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">Job Title</th>
+                <th>Category &amp; Type</th>
+                <th>Location</th>
+                <th>Deadline</th>
+                <th>Applicants</th>
+                <th class="text-end pe-4">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for job in jobs %}
+                <tr>
+                  <td class="ps-4">
+                    <a href="{{ url_for('public.job_details', job_id=job.id) }}" class="fw-semibold text-decoration-none">
+                      {{ job.title }}
+                    </a>
+                    <div class="small text-muted">{{ job.salary }}</div>
+                  </td>
+                  <td class="small">{{ job.category }} &bull; {{ job.job_type }}</td>
+                  <td class="small text-muted">{{ job.location }}</td>
+                  <td class="small text-muted">{{ format_date(job.deadline) if job.deadline else 'Open' }}</td>
+                  <td>
+                    <a href="{{ url_for('employer.view_applicants', job_id=job.id) }}" class="badge bg-primary text-decoration-none px-3 py-2">
+                      {{ job.applicant_count }} Applicant(s)
+                    </a>
+                  </td>
+                  <td class="text-end pe-4">
+                    <div class="d-inline-flex gap-1">
+                      <a href="{{ url_for('employer.edit_job', job_id=job.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                      <form method="post" action="{{ url_for('employer.delete_job', job_id=job.id) }}" data-confirm="Delete this job posting and its applications?">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% else %}
+      <div class="card border-0 shadow-sm p-5 text-center rounded-4">
+        <i class="bi bi-briefcase fs-1 text-muted mb-2"></i>
+        <h5>You haven't posted any jobs yet</h5>
+        <p class="text-muted mb-3">Create your first job opening to start receiving applications.</p>
+        <div>
+          <a href="{{ url_for('employer.post_job') }}" class="btn btn-primary">Post a Job</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

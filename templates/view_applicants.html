@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}View Applicants - JobConnect{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+      <div>
+        <h1 class="h2 fw-bold mb-1">
+          {% if selected_job %}
+            Applicants for {{ selected_job.title }}
+          {% else %}
+            All Received Applications
+          {% endif %}
+        </h1>
+        <p class="text-muted mb-0">Review resumes, candidate details, and update hiring status.</p>
+      </div>
+      <div class="d-flex gap-2 mt-3 mt-md-0">
+        {% if selected_job %}
+          <a href="{{ url_for('employer.view_applicants') }}" class="btn btn-outline-secondary">All Applicants</a>
+        {% endif %}
+        <a href="{{ url_for('employer.manage_jobs') }}" class="btn btn-outline-primary">Back to Manage Jobs</a>
+      </div>
+    </div>
+
+    {% if applicants %}
+      <div class="row g-4">
+        {% for app in applicants %}
+          <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+              <div class="row g-3 align-items-center">
+                <div class="col-lg-5">
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <h5 class="fw-bold mb-0">{{ app.applicant_name }}</h5>
+                    <span class="badge badge-status-{{ app.status }} px-2 py-1">{{ app.status }}</span>
+                  </div>
+                  <div class="small text-muted mb-2">
+                    <i class="bi bi-envelope me-1"></i>{{ app.applicant_email }}
+                    &bull; <i class="bi bi-telephone ms-2 me-1"></i>{{ app.applicant_phone }}
+                  </div>
+                  <div class="small">
+                    <strong>Applied for:</strong> {{ app.job_title }} ({{ format_date(app.applied_at) }})
+                  </div>
+                </div>
+
+                <div class="col-lg-4">
+                  <div class="small text-muted">
+                    <div><strong>Skills:</strong> {{ app.skills or 'Not listed' }}</div>
+                    <div><strong>Experience:</strong> {{ app.experience or 'Not listed' }}</div>
+                    <div><strong>Education:</strong> {{ app.education or 'Not listed' }}</div>
+                  </div>
+                  {% if app.cover_letter %}
+                    <div class="small text-secondary mt-2 bg-light p-2 rounded">
+                      <strong>Cover Letter:</strong> {{ app.cover_letter[:140] }}{% if app.cover_letter|length > 140 %}...{% endif %}
+                    </div>
+                  {% endif %}
+                </div>
+
+                <div class="col-lg-3 d-flex flex-column gap-2">
+                  <a href="{{ url_for('public.uploaded_file', filename=app.resume) }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-file-earmark-arrow-down me-1"></i>View / Download Resume
+                  </a>
+
+                  <form method="post" action="{{ url_for('employer.update_application_status', app_id=app.id) }}" class="d-flex gap-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <select name="status" class="form-select form-select-sm">
+                      {% for st in statuses %}
+                        <option value="{{ st }}" {% if app.status == st %}selected{% endif %}>{{ st }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card border-0 shadow-sm p-5 text-center rounded-4">
+        <i class="bi bi-people fs-1 text-muted mb-2"></i>
+        <h5>No applicants yet</h5>
+        <p class="text-muted mb-0">Candidate applications will appear here as soon as job seekers apply.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

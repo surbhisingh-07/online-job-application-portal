@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Company Profile - JobConnect{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 fw-bold mb-0">Employer &amp; Company Profile</h1>
+            <a href="{{ url_for('employer.dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+          </div>
+
+          <form method="post" action="{{ url_for('employer.edit_profile') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Recruiter Name *</label>
+                <input type="text" name="name" class="form-control" value="{{ profile.name }}" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Phone Number *</label>
+                <input type="text" name="phone" class="form-control" value="{{ profile.phone }}" required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Company Name *</label>
+              <input type="text" name="company_name" class="form-control" value="{{ profile.company_name }}" required>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Headquarters / Location</label>
+                <input type="text" name="location" class="form-control" value="{{ profile.location }}" placeholder="e.g. Bengaluru, India">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Company Website</label>
+                <input type="url" name="company_website" class="form-control" value="{{ profile.company_website }}" placeholder="https://company.com">
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label small fw-semibold">Company Description</label>
+              <textarea name="company_description" rows="4" class="form-control" placeholder="Describe your company culture, mission, and engineering teams...">{{ profile.company_description }}</textarea>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <a href="{{ url_for('employer.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary px-4">Save Company Profile</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

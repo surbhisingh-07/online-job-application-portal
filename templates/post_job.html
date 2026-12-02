@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Post a Job - JobConnect{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 fw-bold mb-0">Post a New Job</h1>
+            <a href="{{ url_for('employer.manage_jobs') }}" class="btn btn-outline-secondary btn-sm">Manage Jobs</a>
+          </div>
+
+          <form method="post" action="{{ url_for('employer.post_job') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Job Title *</label>
+              <input type="text" name="title" class="form-control" value="{{ form_data.get('title', '') }}" placeholder="e.g. Python Flask Developer" required>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Category *</label>
+                <select name="category" class="form-select" required>
+                  <option value="">Select Category</option>
+                  {% for cat in categories %}
+                    <option value="{{ cat }}" {% if form_data.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Job Type *</label>
+                <select name="job_type" class="form-select" required>
+                  <option value="">Select Type</option>
+                  {% for jt in job_types %}
+                    <option value="{{ jt }}" {% if form_data.get('job_type') == jt %}selected{% endif %}>{{ jt }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Location *</label>
+                <input type="text" name="location" class="form-control" value="{{ form_data.get('location', '') }}" placeholder="e.g. Bengaluru / Remote" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Salary / Compensation *</label>
+                <input type="text" name="salary" class="form-control" value="{{ form_data.get('salary', '') }}" placeholder="e.g. 8 - 12 LPA" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Application Deadline</label>
+                <input type="date" name="deadline" class="form-control" value="{{ form_data.get('deadline', '') }}">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Job Description *</label>
+              <textarea name="description" rows="4" class="form-control" placeholder="Describe the role, responsibilities, and team..." required>{{ form_data.get('description', '') }}</textarea>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label small fw-semibold">Requirements &amp; Skills *</label>
+              <textarea name="requirements" rows="3" class="form-control" placeholder="List required skills, qualifications, and experience..." required>{{ form_data.get('requirements', '') }}</textarea>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <a href="{{ url_for('employer.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary px-4">Publish Job</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
